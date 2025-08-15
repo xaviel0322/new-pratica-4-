@@ -1,0 +1,105 @@
+========================================
+📌 PRÁCTICA 1 – Servidor HTTP Apache
+========================================
+
+1️⃣ Instalar Apache
+sudo dnf install httpd -y
+
+2️⃣ Habilitar e iniciar el servicio
+sudo systemctl enable httpd --now
+
+3️⃣ Website estático “Hola Mundo” (puerto 80)
+sudo mkdir -p /var/www/html/hola
+echo "Hola Mundo" | sudo tee /var/www/html/hola/index.html
+
+4️⃣ Crear host virtual en puerto 80
+sudo nano /etc/httpd/conf.d/hola.conf
+---------------------------------
+<VirtualHost *:80>
+    ServerName hola.local
+    DocumentRoot /var/www/html/hola
+</VirtualHost>
+---------------------------------
+
+5️⃣ Website con tu nombre, matrícula y materia (puerto 8080)
+sudo mkdir -p /var/www/html/xavier
+echo "Herbiz Xavier - 2021-1 - Seguridad Informática" | sudo tee /var/www/html/xavier/index.html
+
+6️⃣ Crear host virtual en puerto 8080
+sudo nano /etc/httpd/conf.d/xavier.conf
+---------------------------------
+Listen 8080
+<VirtualHost *:8080>
+    ServerName xavier.local
+    DocumentRoot /var/www/html/xavier
+</VirtualHost>
+---------------------------------
+
+7️⃣ Abrir puertos en el firewall
+sudo firewall-cmd --permanent --add-port=80/tcp
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload
+
+8️⃣ Reiniciar Apache
+sudo systemctl restart httpd
+
+📌 Prueba en navegador:
+http://IP_DEL_SERVIDOR       → Hola Mundo
+http://IP_DEL_SERVIDOR:8080  → Página con nombre y materia
+
+
+========================================
+📌 PRÁCTICA 2 – Servidor SMTP Postfix
+========================================
+
+1️⃣ Instalar Postfix
+sudo dnf install postfix -y
+
+2️⃣ Habilitar servicio
+sudo systemctl enable postfix --now
+
+3️⃣ Configurar Postfix
+sudo nano /etc/postfix/main.cf
+---------------------------------
+myhostname = servidor.local
+myorigin = $myhostname
+mydestination = localhost
+inet_interfaces = all
+inet_protocols = all
+---------------------------------
+
+4️⃣ Instalar mailx para enviar correos
+sudo dnf install mailx -y
+
+5️⃣ Enviar correo de prueba
+echo "Herbiz Xavier - 2021-1" | mail -s "MambruSeFueALaGuerra" os3conadrian@gmail.com
+
+
+========================================
+📌 PRÁCTICA 3 – Servidor de Impresión CUPS
+========================================
+
+1️⃣ Instalar CUPS
+sudo dnf install cups -y
+
+2️⃣ Habilitar CUPS
+sudo systemctl enable cups --now
+
+3️⃣ Abrir puerto en firewall
+sudo firewall-cmd --permanent --add-port=631/tcp
+sudo firewall-cmd --reload
+
+4️⃣ Acceder a la interfaz web de CUPS
+http://IP_DEL_SERVIDOR:631
+
+5️⃣ Agregar impresora virtual PDF
+- En la interfaz web: Administration → Add Printer
+- Seleccionar: PDF (Virtual PDF Printer)
+- Configurar nombre, ubicación y formato
+
+6️⃣ En PC cliente
+- Agregar impresora con la URL: http://IP_DEL_SERVIDOR:631/printers/NOMBRE
+
+7️⃣ Probar impresión
+- En PC cliente, imprimir un documento Word
+- El PDF generado se guardará en /var/spool/cups-pdf/ o la carpeta configurada
